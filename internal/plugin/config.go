@@ -26,8 +26,10 @@ import (
 type pluginConfig struct {
 	System plugin.SystemOptions `conf:"optional"` //nolint:staticcheck
 
-	// Timeout is plugin connection timeout.
-	Timeout int `conf:"optional,range=1:30"`
+	// LegacyTimeout timeout used for item execution.
+	//
+	// Deprecated: old timeout value kept for compatibility.
+	LegacyTimeout int `conf:"name=Timeout,optional,range=1:30"`
 }
 
 // Configure implements the Configurator interface.
@@ -44,8 +46,12 @@ func (p *NvmlPlugin) Configure(global *plugin.GlobalOptions, options any) {
 
 	p.config = pConfig
 
-	if p.config.Timeout == 0 {
-		p.config.Timeout = global.Timeout
+	if p.config.LegacyTimeout != 0 {
+		p.Debugf("config value 'Plugins.NVIDIA.Timeout' is deprecated")
+	}
+
+	if p.config.LegacyTimeout == 0 {
+		p.config.LegacyTimeout = global.Timeout
 	}
 }
 
