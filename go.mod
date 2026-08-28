@@ -6,7 +6,7 @@ require (
 	github.com/google/go-cmp v0.6.0
 	golang.org/x/sync v0.14.0
 	golang.org/x/sys v0.33.0
-	golang.zabbix.com/sdk v1.2.2-0.20260806133716-0fc8d18cc91a
+	golang.zabbix.com/sdk v1.2.2-0.20260828072710-14f0e07ee900
 )
 
 require (
