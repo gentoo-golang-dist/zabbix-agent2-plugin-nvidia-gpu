@@ -1,12 +1,12 @@
 module golang.zabbix.com/plugin/nvidia
 
-go 1.25.9
+go 1.25.12
 
 require (
 	github.com/google/go-cmp v0.6.0
 	golang.org/x/sync v0.14.0
-	golang.org/x/sys v0.33.0
-	golang.zabbix.com/sdk v1.2.2-0.20260513084949-98586186ba5d
+	golang.org/x/sys v0.47.0
+	golang.zabbix.com/sdk v1.2.2-0.20260901050136-8375bf64bc7b
 )
 
 require (
