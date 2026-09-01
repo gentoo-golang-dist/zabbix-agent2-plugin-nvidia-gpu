@@ -18,7 +18,6 @@
 package plugin
 
 import (
-	"context"
 	"time"
 
 	"golang.zabbix.com/plugin/nvidia/internal/plugin/handlers"
@@ -43,6 +42,7 @@ var (
 // NvmlPlugin holds plugin parameters.
 type NvmlPlugin struct {
 	plugin.Base
+
 	config        *pluginConfig
 	metrics       map[string]*nvmlMetric
 	nvmlRunner    nvml.Runner
@@ -136,7 +136,7 @@ func (p *NvmlPlugin) Stop() {
 }
 
 // Export collects all the metrics.
-func (p *NvmlPlugin) Export(key string, rawParams []string, pluginCtx plugin.ContextProvider) (any, error) {
+func (p *NvmlPlugin) Export(key string, rawParams []string, ctx plugin.ContextProvider) (any, error) {
 	m, ok := p.metrics[key]
 	if !ok {
 		return nil, errs.Wrapf(zbxerr.ErrorUnsupportedMetric, "unknown metric %q", key)
@@ -152,15 +152,13 @@ func (p *NvmlPlugin) Export(key string, rawParams []string, pluginCtx plugin.Con
 		return nil, errs.Wrap(err, "failed to set default params")
 	}
 
-	timeout := time.Second * time.Duration(p.config.Timeout)
-	if pluginCtx != nil && timeout < time.Second*time.Duration(pluginCtx.Timeout()) {
-		timeout = time.Second * time.Duration(pluginCtx.Timeout())
+	if ctx.LegacyTimeout() {
+		p.Debugf("using legacy timeout")
+
+		ctx = plugin.OverrideTimeout(ctx, time.Now(), p.config.LegacyTimeout)
 	}
 
-	ctx, cancel := context.WithTimeout(
-		context.Background(), timeout,
-	)
-	defer cancel()
+	p.Tracef("request timeout set to: %d", ctx.Timeout())
 
 	res, err := m.handler(ctx, metricParams, extraParams...)
 	if err != nil {

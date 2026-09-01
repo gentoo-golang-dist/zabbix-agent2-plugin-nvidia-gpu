@@ -34,7 +34,9 @@ import (
 
 type MockCtxProvider struct {
 	plugin.ContextProvider
-	timeout int
+
+	timeout       int
+	legacyTimeout bool
 }
 
 type runnerSetMock struct {
@@ -45,6 +47,10 @@ func (m *MockCtxProvider) Timeout() int {
 	return m.timeout
 }
 
+func (m *MockCtxProvider) LegacyTimeout() bool {
+	return m.legacyTimeout
+}
+
 func (m runnerSetMock) init() error {
 	if m.failed {
 		return errs.New("fail")
@@ -52,6 +58,14 @@ func (m runnerSetMock) init() error {
 
 	return nil
 }
+
+type mockLogger struct {
+	log.Logger
+}
+
+func (m mockLogger) Tracef(format string, args ...any) {}
+
+func (m mockLogger) Debugf(format string, args ...any) {}
 
 func TestMain(m *testing.M) {
 	log.DefaultLogger = stdlog.New(os.Stdout, "", stdlog.LstdFlags)
@@ -155,6 +169,8 @@ func Test_nvmlPlugin_Export(t *testing.T) {
 				},
 				config: &pluginConfig{},
 			}
+
+			p.Logger = mockLogger{}
 
 			ctxPrvider := MockCtxProvider{timeout: 2}
 
